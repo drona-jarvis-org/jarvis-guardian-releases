@@ -604,30 +604,15 @@ install_cursor_hooks || true
 install_codex_hooks  || true
 
 # =============================================================================
-# 5. macOS — request Accessibility + Notification permissions at install time
+# 5. macOS — register notification permission at install time
 # =============================================================================
 if [ "$_OS" = "Darwin" ] && command -v osascript >/dev/null 2>&1; then
     echo ""
-    info "Requesting macOS permissions for alert dialogs and notifications..."
-    info "An alert will appear — click OK to grant Accessibility permission."
-    info "If System Settings opens, toggle ON osascript under Accessibility, then return here."
-
-    # Blocking osascript call — macOS will prompt for Accessibility if not yet granted.
-    osascript -e '
-tell application "System Events"
-  activate
-  display dialog "Jarvis Guardian is now active.\n\nThis confirms alert dialogs are working.\nYou can dismiss this — it will not appear again during normal use." buttons {"OK"} default button "OK" with title "Jarvis Guardian — Setup Complete" with icon note
-end tell
-' 2>/dev/null && ok "Accessibility permission: GRANTED" \
-    || warn "Accessibility permission not granted. To fix: System Settings → Privacy & Security → Accessibility → add osascript"
-
-    # Send test notification to prompt for notification permission
-    osascript -e '
-tell application "System Events"
-  display notification "Jarvis Guardian is monitoring your IDE sessions." with title "Jarvis Guardian — Active"
-end tell
-' 2>/dev/null && ok "Notification permission: granted (approve in notification prompt if it appeared)" \
-    || warn "Notification permission not granted — banner alerts may not show"
+    info "Sending test notification — approve if macOS prompts for permission..."
+    osascript -e 'display notification "Jarvis Guardian is active and monitoring your IDE." with title "Jarvis Guardian — Setup Complete" sound name "Basso"' \
+        2>/dev/null \
+        && ok "Notification permission granted — banners will appear on blocks" \
+        || warn "Notification not sent. To fix: System Settings → Notifications → Script Editor → Allow"
 fi
 
 # =============================================================================
