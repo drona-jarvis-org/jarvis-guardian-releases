@@ -10,7 +10,73 @@
 [![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-blue)](#install)
 [![Works with](https://img.shields.io/badge/works%20with-Cursor%20%7C%20Claude%20Code%20%7C%20Codex%20CLI-purple)](#what-it-protects)
 
+[![License](https://img.shields.io/badge/license-MIT-black)](https://github.com/drona-jarvis-org/jarvis-guardian-server/blob/main/LICENSE)
+
+**Open source.** Both halves, MIT licensed:
+[**server**](https://github.com/drona-jarvis-org/jarvis-guardian-server) · [**agent**](https://github.com/drona-jarvis-org/jarvis-guardian-agent)
+
 </div>
+
+---
+
+## Run your own server
+
+The detection engine is open source and **offline by default** — in its
+default mode it makes no outbound network call at all, and the text it scans
+never leaves the machine.
+
+```bash
+git clone https://github.com/drona-jarvis-org/jarvis-guardian-server.git
+cd jarvis-guardian-server
+cp .env.example .env     # set POSTGRES_PASSWORD and JG_ADMIN_TOKEN
+docker compose up -d
+```
+
+API on `:8600`, management portal on `:8601`. Then point the agent at it:
+
+```bash
+jarvis-guardian --set-server http://localhost:8600
+```
+
+### 133 entities, tagged by regulation
+
+| Region | Identifiers |
+|---|---|
+| 🇮🇳 **India** | Aadhaar (Verhoeff), PAN, voter ID, UAN, CKYC, UPI, ABHA, GSTIN, IFSC |
+| 🇸🇦 **Saudi Arabia** | National ID, iqama, IBAN (mod-97), mobile, CR, VAT, unified number, passport |
+| 🇺🇸 **United States** | SSN, NPI, DEA, ABA routing, SEC, ITAR |
+| 🌍 **Global** | names, addresses, cards (Luhn), IBAN, cloud keys, private keys, JWTs |
+
+**GDPR · DPDPA · CCPA/CPRA · PDPL · HIPAA · PCI-DSS · SOX · ITAR** — so a scan
+answers "what did we find that the DPDPA cares about", not "here are some
+regexes that matched".
+
+[Full entity list →](https://github.com/drona-jarvis-org/jarvis-guardian-server/blob/main/docs/ENTITIES.md)
+
+### Every definition is yours to change
+
+![The Jarvis Guardian management portal listing entity definitions with their category, jurisdiction, regulations and risk](docs/screenshots/portal-entities.png)
+
+Every pattern and every written definition is editable in the portal, with a
+live tester that shows what a change matches **before** you save it, and an
+audit trail recording who changed what and what it said before.
+
+![The entity editor open on Aadhaar Number, showing its definition, pattern, Verhoeff validator and a pattern tester reporting checksum ok](docs/screenshots/portal-editor.png)
+
+### Three modes
+
+| | `regex` | `local` *(default)* | `llm` |
+|---|:--:|:--:|:--:|
+| Patterns + checksums | ● | ● | ● |
+| Local NER models | | ● | ● |
+| LLM read + adjudication | | | ● |
+| **Leaves the host** | never | never | scanned text → your LLM |
+| Credentials needed | none | none | provider key or IAM role |
+
+`regex` is fully deterministic and every hit traces to a named pattern — the
+right choice for an audit. `llm` adds the highest recall and works with
+Bedrock, LiteLLM, vLLM or Ollama; point it at a model you run yourself and the
+text stays inside your network.
 
 ---
 
@@ -158,6 +224,10 @@ If there's no way to ask (not macOS, or the prompt times out), the result is wit
 ---
 
 ## Related
+
+[**jarvis-guardian-server**](https://github.com/drona-jarvis-org/jarvis-guardian-server) — the detection engine, entity definitions, management portal and API. MIT licensed.
+
+[**jarvis-guardian-agent**](https://github.com/drona-jarvis-org/jarvis-guardian-agent) — the source of the client this page installs. MIT licensed.
 
 [**jarvis-graphify**](https://github.com/drona-jarvis-org/jarvis-graphify-releases) builds a full knowledge graph of your codebase — every file, class, function, import, and dependency — enriched with LLM-generated summaries, impact analysis, and library vulnerability detection. It can tag files that handle credentials or PII, useful context alongside Guardian's own runtime protection.
 
