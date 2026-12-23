@@ -67,20 +67,36 @@ account; the engine's own credentials never reach a browser.
 
 ![The entity editor open on Aadhaar Number, showing its definition, pattern, Verhoeff validator and a pattern tester reporting checksum ok](docs/screenshots/portal-editor.png)
 
-### Three modes
+### Two modes, and a deterministic variant
+
+**Mode 1 — `local`** *(default)*: `regex → validators → NER ensemble →
+precision check`. A local decision model re-examines every candidate the
+pattern and NER layers found without independent corroboration — laya or a
+zero-shot NLI model on CPU, kev-4b on a GPU host.
+
+**Mode 2 — `llm`**: `regex → validators → LLM read + LLM precision check`.
+No NER models are downloaded at all; the LLM supplies the semantic read.
 
 | | `regex` | `local` *(default)* | `llm` |
 |---|:--:|:--:|:--:|
 | Patterns + checksums | ● | ● | ● |
-| Local NER models | | ● | ● |
-| LLM read + adjudication | | | ● |
+| Local NER models | | ● | |
+| Precision check | | ● local model | ● the LLM |
 | **Leaves the host** | never | never | scanned text → your LLM |
 | Credentials needed | none | none | provider key or IAM role |
+| Models downloaded | none | spaCy + adjudicator | none |
 
 `regex` is fully deterministic and every hit traces to a named pattern — the
 right choice for an audit. `llm` adds the highest recall and works with
 Bedrock, LiteLLM, vLLM or Ollama; point it at a model you run yourself and the
 text stays inside your network.
+
+In mode 1 the local adjudicator can **raise** a finding's confidence but not
+delete it. Measured zero-shot these models reject real PII — the NLI model
+rejected a real payment card in a chargeback note — so letting one drop a
+finding would make the precision check manufacture false negatives. The
+numbers, and how to opt in once you have fine-tuned one, are in
+[docs/MODELS.md](https://github.com/drona-jarvis-org/jarvis-guardian-server/blob/main/docs/MODELS.md#measured-why-a-local-backend-cannot-drop-a-finding).
 
 ---
 
