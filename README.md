@@ -32,10 +32,12 @@ cp .env.example .env     # set POSTGRES_PASSWORD and JG_ADMIN_TOKEN
 docker compose up -d
 ```
 
-API on `:8600`, management portal on `:8601`. Then point the agent at it:
+Dashboard, entity editor and API on `:8610` — the one published port. The
+detection engine runs behind it, inside the Compose network, and is not
+exposed. Then point the agent at it:
 
 ```bash
-jarvis-guardian --set-server http://localhost:8600
+jarvis-guardian --set-server http://localhost:8610
 ```
 
 ### 133 entities, tagged by regulation
@@ -55,11 +57,13 @@ regexes that matched".
 
 ### Every definition is yours to change
 
-![The Jarvis Guardian management portal listing entity definitions with their category, jurisdiction, regulations and risk](docs/screenshots/portal-entities.png)
+![The Jarvis Guardian entity editor listing entity definitions with their category, jurisdiction, regulations and risk](docs/screenshots/portal-entities.png)
 
-Every pattern and every written definition is editable in the portal, with a
-live tester that shows what a change matches **before** you save it, and an
-audit trail recording who changed what and what it said before.
+Every pattern and every written definition is editable in the entity editor
+at `:8610/entities`, with a live tester that shows what a change matches
+**before** you save it, and an audit trail recording who changed what and
+what it said before. Editing requires the admin role on your dashboard
+account; the engine's own credentials never reach a browser.
 
 ![The entity editor open on Aadhaar Number, showing its definition, pattern, Verhoeff validator and a pattern tester reporting checksum ok](docs/screenshots/portal-editor.png)
 
@@ -225,7 +229,7 @@ If there's no way to ask (not macOS, or the prompt times out), the result is wit
 
 ## Related
 
-[**jarvis-guardian-server**](https://github.com/drona-jarvis-org/jarvis-guardian-server) — the detection engine, entity definitions, management portal and API. MIT licensed.
+[**jarvis-guardian-server**](https://github.com/drona-jarvis-org/jarvis-guardian-server) — the detection engine, entity definitions, dashboard and API. MIT licensed.
 
 [**jarvis-guardian-agent**](https://github.com/drona-jarvis-org/jarvis-guardian-agent) — the source of the client this page installs. MIT licensed.
 
@@ -257,7 +261,7 @@ jarvis-guardian --version                      # print version
 
 ### Optional — seamless masking gateway (Claude Code)
 
-Routes Claude Code's traffic through the Jarvis Server so registered secrets are masked on the wire automatically — no reply round-trip needed, and a secret stays masked if it recurs later in the conversation. Enabled automatically after your first sign-in; toggle manually with `--enable-gateway` / `--disable-gateway`.
+Routes Claude Code's traffic through the Jarvis Server so registered secrets are masked on the wire automatically — no reply round-trip needed, and a secret stays masked if it recurs later in the conversation. Enabled automatically after your first sign-in; toggle manually with `--enable-gateway` / `--disable-gateway`. If the detection engine cannot scan a request, the gateway **refuses** it rather than forwarding data it has not inspected.
 
 ---
 
